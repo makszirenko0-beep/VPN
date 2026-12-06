@@ -261,3 +261,253 @@ vless://312869eb-5814-4ada-9cba-82e5db2d1918@nl3.nngo.cc:443?type=tcp&security=r
   },
   "remarks": "🇹🇷 Турция 🐌"
 }
+{
+  "dns": {
+    "servers": [
+      {
+        "address": "https+local://8.8.8.8/dns-query",
+        "domains": [
+          "domain:google.com",
+          "domain:ru",
+          "domain:su",
+          "domain:xn--p1ai",
+          "domain:nngo.cc",
+          "domain:nnmm.me",
+          "domain:nn-id.com",
+          "domain:tgnn.live",
+          "domain:nnmgo.com",
+          "domain:nntoot.com"
+        ],
+        "timeoutMs": 2000,
+        "skipFallback": true
+      },
+      {
+        "address": "https+local://1.1.1.1/dns-query",
+        "domains": [
+          "domain:google.com",
+          "domain:ru",
+          "domain:su",
+          "domain:xn--p1ai",
+          "domain:nngo.cc",
+          "domain:nnmm.me",
+          "domain:nn-id.com",
+          "domain:tgnn.live",
+          "domain:nnmgo.com",
+          "domain:nntoot.com"
+        ],
+        "timeoutMs": 2000,
+        "finalQuery": true,
+        "skipFallback": true
+      },
+      {
+        "tag": "dns-via-vpn",
+        "port": 53,
+        "address": "127.0.0.1",
+        "domains": [
+          "regexp:.*"
+        ],
+        "timeoutMs": 2000,
+        "skipFallback": true
+      }
+    ],
+    "disableCache": false,
+    "queryStrategy": "UseIPv4",
+    "enableParallelQuery": false,
+    "disableFallbackIfMatch": true
+  },
+  "log": {
+    "dnsLog": false,
+    "loglevel": "none"
+  },
+  "routing": {
+    "rules": [
+      {
+        "type": "field",
+        "port": 53,
+        "network": "tcp,udp",
+        "inboundTag": [
+          "dns-via-vpn"
+        ],
+        "balancerTag": "Balancer"
+      },
+      {
+        "type": "field",
+        "network": "udp,tcp",
+        "balancerTag": "Balancer"
+      }
+    ],
+    "balancers": [
+      {
+        "tag": "Balancer",
+        "selector": [
+          "Auto1"
+        ],
+        "strategy": {
+          "type": "leastLoad",
+          "settings": {
+            "maxRTT": "8s",
+            "expected": 1,
+            "tolerance": 0.34
+          }
+        },
+        "fallbackTag": "proxyfall"
+      }
+    ],
+    "domainMatcher": "hybrid",
+    "domainStrategy": "IPOnDemand"
+  },
+  "inbounds": [
+    {
+      "tag": "socks",
+      "port": 10808,
+      "listen": "127.0.0.1",
+      "protocol": "socks",
+      "settings": {
+        "udp": true,
+        "auth": "noauth"
+      },
+      "sniffing": {
+        "enabled": true,
+        "routeOnly": true,
+        "ipsExcluded": [
+          "1.1.1.1/32",
+          "1.0.0.1/32",
+          "8.8.8.8/32",
+          "8.8.4.4/32",
+          "9.9.9.9/32",
+          "149.112.112.112/32"
+        ],
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    },
+    {
+      "tag": "http",
+      "port": 10809,
+      "listen": "127.0.0.1",
+      "protocol": "http",
+      "settings": {
+        "allowTransparent": false
+      },
+      "sniffing": {
+        "enabled": true,
+        "routeOnly": true,
+        "destOverride": [
+          "http",
+          "tls",
+          "quic"
+        ]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "Auto1",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "2.27.168.178",
+            "port": 443,
+            "users": [
+              {
+                "id": "312869eb-5814-4ada-9cba-82e5db2d1918",
+                "encryption": "none",
+                "flow": "xtls-rprx-vision"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "tcpSettings": {},
+        "security": "reality",
+        "realitySettings": {
+          "serverName": "fi1.nngo.cc",
+          "publicKey": "viHjJekVBZq-P0_w4g4NgC_Ck7rRN5w_Zmp2OKUk_GQ",
+          "shortId": "f563475dd0fa4129",
+          "fingerprint": "chrome"
+        },
+        "finalmask": {
+          "tcp": [
+            {
+              "type": "sudoku",
+              "settings": {
+                "ascii": "prefer_entropy",
+                "password": "c3b97e9008f38229233cd4bf62084ce87e3afe8a5eb6cb20e725b0d8bcc5cacd",
+                "paddingMax": 25,
+                "paddingMin": 5,
+                "customTables": [
+                  "xpxvvpvv",
+                  "vxpvxvvp"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "tag": "proxyfall",
+      "protocol": "trojan",
+      "settings": {
+        "servers": [
+          {
+            "address": "ee1.nngo.cc",
+            "port": 443,
+            "password": "r1-Gh4cs1coHS8d7_BhAMroZbrN7wFdP"
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "tcpSettings": {
+          "header": {
+            "type": "none"
+          }
+        },
+        "security": "tls",
+        "tlsSettings": {
+          "serverName": "ee1.nngo.cc",
+          "enableSessionResumption": false,
+          "fingerprint": "firefox",
+          "alpn": [
+            "h2",
+            "http/1.1"
+          ]
+        }
+      },
+      "mux": {
+        "enabled": true,
+        "concurrency": 8,
+        "xudpConcurrency": -1
+      }
+    },
+    {
+      "tag": "DIRECT",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "BLOCK",
+      "protocol": "blackhole"
+    }
+  ],
+  "burstObservatory": {
+    "pingConfig": {
+      "timeout": "10s",
+      "interval": "35s",
+      "sampling": 3,
+      "httpMethod": "GET",
+      "destination": "https://www.gstatic.com/generate_204",
+      "connectivity": ""
+    },
+    "subjectSelector": [
+      "Auto1"
+    ]
+  },
+  "remarks": "🇫🇮 Финляндия 🐌"
+}
